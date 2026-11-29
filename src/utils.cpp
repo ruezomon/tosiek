@@ -5,6 +5,7 @@
 #include <vector>
 #include <map>
 #include <string>
+#include <ranges>
 
 #include <fstream>
 #include <stdexcept>
@@ -41,12 +42,13 @@ int isSubstring(std::string s1, std::string s2) {
     return false;
 }
 
-void pushAllCommands(dpp::cluster& bot, bool development) {
+void pushAllCommands(dpp::cluster& bot) {
     std::vector<dpp::slashcommand> stack;
     auto commandsMap = commands::getCommandsMap(bot);
 
-    for (uint8_t i = 0; i < commands::COMMAND_NAMES.size(); i++)
-        stack.push_back(commandsMap[commands::COMMAND_NAMES[i]].command);
+    for (const auto& key : std::views::keys(commandsMap)) {
+        stack.push_back(commandsMap[key].command);
+    }
 
     std::cout << "Following commands should now be in available: " << std::endl;
     for (int i = 0; i < stack.size(); i++) {
@@ -54,12 +56,8 @@ void pushAllCommands(dpp::cluster& bot, bool development) {
     }
     std::cout << std::endl;
 
-    if (!development)
-        bot.global_bulk_command_create(stack);
-    else {
-        std::cout << "development variable true; will prioritize testing guild" << std::endl;
-        bot.guild_bulk_command_create(stack, 1574891258600755280);
-    }
+    std::cout << "tosiek always prioritizes home-guild!" << std::endl;
+    bot.guild_bulk_command_create(stack, 1574891258600755280);
 }
 
 uint32_t timeToSeconds(std::string time) {

@@ -10,9 +10,6 @@ namespace tosiek {
 }
 
 namespace commands {
-    const std::vector<std::string> COMMAND_NAMES = {
-        "ping", "ip"
-    };
     std::map<std::string, Command> getCommandsMap(dpp::cluster& bot);
 }
 

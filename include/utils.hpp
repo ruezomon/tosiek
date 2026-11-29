@@ -12,7 +12,7 @@ struct Command {
 };
 
 // --- essentials ---
-void pushAllCommands(dpp::cluster& bot, bool development = false);
+void pushAllCommands(dpp::cluster& bot);
 
 // --- utils ---
 std::string lowerCase(std::string before);
