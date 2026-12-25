@@ -1,25 +1,52 @@
 # Tosiek
-This is tosiek, my personal Discord assistant. 
-I do this for myself, and myself only. 
 
-IF you want to use this Code for your own bot, you need to create a config.json like this...
+Tosiek is a personal Discord assistant for Home Assistant. It is intended to run on your home server.
+
+## Configuration
+
+Create `config.json` in the repository root. The file is gitignored; never commit it.
 
 ```json
 {
-    "token": "YOUR_BOT_TOKEN",
-    "home-guild": "YOUR_HOME_GUILD",
+    "home-guild": "YOUR_HOME_GUILD_ID",
+    "whitelist": [
+        "YOUR_DISCORD_USER_ID"
+    ]
 }
 ```
 
-...and be placed in the root of your working directory. 
+Set the bot token through the environment rather than storing it in the file:
 
-The CMakeLists.txt file is actually given and you should be able to compile the code easily via cmake. 
+```sh
+export TOSIEK_BOT_TOKEN="YOUR_BOT_TOKEN"
+```
 
-Currently compiling and launching is only possible through the Docker container. 
+For compatibility with existing setups, a non-empty `"token"` field in `config.json` is also accepted when `TOSIEK_BOT_TOKEN` is not set.
 
-How to download D++ yourself (official website):
-https://dpp.dev/installing.html
+`home-guild` accepts either a string or an integer Discord ID. Whitelist entries must be string Discord user IDs. Only whitelisted users can execute commands.
 
+## Build and run
+
+Compilation and launching are supported in the provided Docker development container. From the repository root inside that container:
+
+```sh
+cmake -S . -B bin
+cmake --build bin
+```
+
+Run from the repository root:
+
+```sh
+./bin/tosiek
+```
+
+The default config path is `config.json` in the current working directory. For compatibility with earlier launches from `bin`, `../config.json` is used as a fallback. You can select another file explicitly:
+
+```sh
+./bin/tosiek --config /path/to/config.json
+```
 
 ## Commands
-Soon there will be a documentation for every executable command.
+
+- `/ping` — check whether the bot is active and running.
+- `/ip` — get the public IP of the host server. The request is made asynchronously and the response is ephemeral.

@@ -1,26 +1,26 @@
 #pragma once
 
 #include <dpp/dpp.h>
-#include <vector>
-#include <map>
-#include <chrono>
 
-struct Command {
-    std::string name;
-    dpp::slashcommand command;
-    std::function<void(const dpp::slashcommand_t& event, dpp::command_interaction cmd_data)> callback;
+#include <cstdint>
+#include <filesystem>
+#include <functional>
+#include <string>
+#include <unordered_set>
+
+struct Config {
+    std::string token;
+    std::uint64_t homeGuild = 0;
+    std::unordered_set<std::string> whitelist;
 };
 
-// --- essentials ---
-void pushAllCommands(dpp::cluster& bot);
+using CommandCallback = std::function<void(const dpp::slashcommand_t&)>;
 
-// --- utils ---
-std::string lowerCase(std::string before);
-int isSubstring(std::string s1, std::string s2);
-uint32_t timeToSeconds(std::string time);
-void logSendMessage(const dpp::message_create_t& event);
-std::map<std::string, bool> getProgramParams(int argc, char** argv);
-std::string getPublicIP();
+struct Command {
+    std::string description;
+    CommandCallback callback;
+};
 
-// --- blacklist ---
-std::vector<std::string> getBadWords();
+std::filesystem::path configPathFromArgs(int argc, char** argv);
+Config loadConfig(const std::filesystem::path& path);
+void pushAllCommands(dpp::cluster& bot, const Config& config);
