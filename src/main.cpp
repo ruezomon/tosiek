@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <map>
 #include <string>
+#include <print>
 
 #include "json.hpp"
 #include "utils.hpp"
@@ -32,16 +33,16 @@ int main(int argc, char** argv) {
         std::string author = event.command.get_issuing_user().id.str();
 
         if (author != "1574884601652838421") { // TODO: add whitelist to config.json
-            std::cout << "user other than whitelisted userspace tried executing " << request << std::endl;
+            std::println("user outside of whitelisted userspace tried executing {}", request);
         }
 
         try {
             commands::getCommandsMap(bot).at(request).callback(event, cmd_data);
-            std::cout << "executed " << request << " on behalf of " << author << std::endl;
+            std::println("executed {} on behalf of {}", request, author);
 
         } catch (const std::out_of_range& e) {
             tosiek::reject(event);
-            std::cout << "tried executing " << request << ", but couldn't find command! (" << author << ")";
+            std::println("tried executing {}, but couldn't find command! ({})", request, author);
         }
     });
 

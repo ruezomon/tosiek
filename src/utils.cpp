@@ -11,6 +11,7 @@
 #include <stdexcept>
 #include <functional>
 #include <memory>
+#include <print>
 
 #include "json.hpp"
 #include "utils.hpp"
@@ -46,18 +47,22 @@ void pushAllCommands(dpp::cluster& bot) {
     std::vector<dpp::slashcommand> stack;
     auto commandsMap = commands::getCommandsMap(bot);
 
+    std::ifstream file("../config.json");
+    nlohmann::json data = nlohmann::json::parse(file);
+    long homeGuild = data["home-guild"];
+
     for (const auto& key : std::views::keys(commandsMap)) {
         stack.push_back(commandsMap[key].command);
     }
 
-    std::cout << "Following commands should now be in available: " << std::endl;
+    std::println("Following commands should now be available: ");
     for (int i = 0; i < stack.size(); i++) {
-        std::cout << stack[i].name << std::endl;
+        std::println("{}", stack[i].name);
     }
-    std::cout << std::endl;
+    std::println();
 
-    std::cout << "tosiek always prioritizes home-guild!" << std::endl;
-    bot.guild_bulk_command_create(stack, 1574891258600755280);
+    std::println("Tosiek always prioritizes home-guid!");
+    bot.guild_bulk_command_create(stack, homeGuild);
 }
 
 uint32_t timeToSeconds(std::string time) {
@@ -103,14 +108,7 @@ uint32_t timeToSeconds(std::string time) {
 }
 
 void logSendMessage(const dpp::message_create_t& event) {
-    std::cout 
-        << "message sent by: " 
-        << event.msg.author.id.str() 
-        << " ("
-        << event.msg.author.get_mention()
-        << " ); in server: "
-        << event.msg.guild_id.str()
-        << std::endl;
+    std::println("Message sent by: {} ({}); in server: {}", event.msg.author.id.str(), event.msg.author.get_mention(), event.msg.guild_id.str());
 }
 
 std::map<std::string, bool> getProgramParams(int argc, char** argv) {
