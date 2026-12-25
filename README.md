@@ -6,7 +6,8 @@ IF you want to use this Code for your own bot, you need to create a config.json 
 
 ```json
 {
-    "token": "YOUR_BOT_TOKEN"
+    "token": "YOUR_BOT_TOKEN",
+    "home-guild": "YOUR_HOME_GUILD",
 }
 ```
 
