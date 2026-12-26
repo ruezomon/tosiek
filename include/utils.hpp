@@ -8,13 +8,16 @@
 #include <string>
 #include <unordered_set>
 
+#include "home_assistant.hpp"
+
 struct Config {
     std::string token;
     std::uint64_t homeGuild = 0;
     std::unordered_set<std::string> whitelist;
+    HomeAssistantConfig homeAssistant;
 };
 
-using CommandCallback = std::function<void(const dpp::slashcommand_t&)>;
+using CommandCallback = std::function<void(const dpp::slashcommand_t&, const Config&)>;
 
 struct Command {
     std::string description;

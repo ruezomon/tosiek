@@ -45,6 +45,23 @@ namespace {
 
         throw std::runtime_error(field + " must be a string or integer Discord ID");
     }
+
+    bool validHttpUrl(const std::string& url) {
+        const auto schemeEnd = url.find("://");
+        if (schemeEnd == std::string::npos || schemeEnd + 3 >= url.size()) {
+            return false;
+        }
+
+        const auto scheme = url.substr(0, schemeEnd);
+        return scheme == "http" || scheme == "https";
+    }
+
+    bool validEntityId(const std::string& entityId) {
+        if (!entityId.starts_with("switch.") || entityId.size() <= 7) {
+            return false;
+        }
+        return entityId.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_.") == std::string::npos;
+    }
 }
 
 std::filesystem::path configPathFromArgs(int argc, char** argv) {
@@ -78,15 +95,22 @@ Config loadConfig(const std::filesystem::path& path) {
     const auto data = nlohmann::json::parse(file);
     Config config;
 
+    std::string configuredToken;
+    if (data.contains("token")) {
+        if (!data["token"].is_string()) {
+            throw std::runtime_error("token must be a string in config.json");
+        }
+        configuredToken = data["token"].get<std::string>();
+    }
+
     if (const char* environmentToken = std::getenv("TOSIEK_BOT_TOKEN");
         environmentToken != nullptr && *environmentToken != '\0') {
         config.token = environmentToken;
     } else {
-        const auto& token = data.at("token");
-        if (!token.is_string() || token.get<std::string>().empty()) {
-            throw std::runtime_error("token must be a non-empty string or TOSIEK_BOT_TOKEN must be set");
-        }
-        config.token = token.get<std::string>();
+        config.token = configuredToken;
+    }
+    if (config.token.empty()) {
+        throw std::runtime_error("token must be set in config.json or TOSIEK_BOT_TOKEN must be set");
     }
 
     config.homeGuild = parseSnowflake(data.at("home-guild"), "home-guild");
@@ -101,6 +125,44 @@ Config loadConfig(const std::filesystem::path& path) {
             throw std::runtime_error("whitelist entries must be strings");
         }
         config.whitelist.insert(std::to_string(parseSnowflake(user, "whitelist entries")));
+    }
+
+    if (data.contains("home-assistant")) {
+        const auto& homeAssistant = data.at("home-assistant");
+        if (!homeAssistant.is_object()) {
+            throw std::runtime_error("home-assistant must be an object");
+        }
+
+        config.homeAssistant.url = homeAssistant.at("url").get<std::string>();
+        config.homeAssistant.plugEntityId = homeAssistant.at("plug-entity").get<std::string>();
+
+        if (!validHttpUrl(config.homeAssistant.url)) {
+            throw std::runtime_error("home-assistant.url must be a valid HTTP(S) URL");
+        }
+        if (!validEntityId(config.homeAssistant.plugEntityId)) {
+            throw std::runtime_error("home-assistant.plug-entity must be a valid switch entity ID");
+        }
+
+        std::string configuredHomeAssistantToken;
+        if (homeAssistant.contains("token")) {
+            if (!homeAssistant["token"].is_string()) {
+                throw std::runtime_error("home-assistant.token must be a string");
+            }
+            configuredHomeAssistantToken = homeAssistant["token"].get<std::string>();
+        }
+
+        if (const char* environmentToken = std::getenv("TOSIEK_HA_TOKEN");
+            environmentToken != nullptr && *environmentToken != '\0') {
+            config.homeAssistant.token = environmentToken;
+        } else {
+            config.homeAssistant.token = configuredHomeAssistantToken;
+        }
+        if (config.homeAssistant.token.empty()) {
+            throw std::runtime_error(
+                "home-assistant.token must be set in config.json or TOSIEK_HA_TOKEN must be set"
+            );
+        }
+        config.homeAssistant.enabled = true;
     }
 
     return config;

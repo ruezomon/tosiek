@@ -40,7 +40,7 @@ int main(int argc, char** argv) {
             }
 
             try {
-                command->second.callback(event);
+                command->second.callback(event, config);
                 std::println("executed {} on behalf of {}", request, author);
             } catch (const std::exception& e) {
                 std::println(std::cerr, "Command {} failed: {}", request, e.what());
